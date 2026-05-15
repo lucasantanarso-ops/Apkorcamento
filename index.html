@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Gesso Orçamento Premium</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0d47a1,#1565c0,#42a5f5);
+padding:20px;
+color:white;
+min-height:100vh;
+}
+
+.container{
+max-width:1300px;
+margin:auto;
+}
+
+.topo{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:20px;
+flex-wrap:wrap;
+gap:10px;
+}
+
+.logo{
+font-size:30px;
+font-weight:bold;
+}
+
+.relogio{
+background:white;
+color:#0d47a1;
+padding:12px 20px;
+border-radius:15px;
+font-size:24px;
+font-weight:bold;
+box-shadow:0 4px 15px rgba(0,0,0,.2);
+}
+
+.card{
+background:rgba(255,255,255,0.12);
+backdrop-filter:blur(10px);
+padding:20px;
+border-radius:20px;
+margin-bottom:20px;
+box-shadow:0 4px 15px rgba(0,0,0,.2);
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:15px;
+}
+
+input,button,textarea{
+width:100%;
+padding:12px;
+border:none;
+border-radius:12px;
+font-size:16px;
+}
+
+textarea{
+min-height:90px;
+}
+
+button{
+cursor:pointer;
+font-weight:bold;
+transition:.3s;
+}
+
+button:hover{
+transform:scale(1.02);
+}
+
+.btn{
+background:#00e676;
+color:black;
+}
+
+.btn2{
+background:#ffeb3b;
+color:black;
+}
+
+.btn3{
+background:#25d366;
+color:white;
+}
+
+.checks{
+display:flex;
+gap:20px;
+margin-top:15px;
+flex-wrap:wrap;
+}
+
+.checks label{
+display:flex;
+gap:8px;
+align-items:center;
+}
+
+.orcamento{
+background:white;
+color:black;
+padding:20px;
+border-radius:20px;
+margin-top:20px;
+}
+
+.logo-prof{
+width:120px;
+height:120px;
+border-radius:50%;
+object-fit:cover;
+border:4px solid #1976d2;
+margin-bottom:10px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+th{
+background:#1565c0;
+color:white;
+padding:12px;
+}
+
+td{
+padding:10px;
+border-bottom:1px solid #ddd;
+text-align:center;
+}
+
+.total{
+margin-top:20px;
+font-size:30px;
+font-weight:bold;
+color:#1565c0;
+}
+
+.footer{
+margin-top:20px;
+text-align:center;
+font-size:14px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="topo">
+
+<div class="logo">
+PLANILHA DE ORÇAMENTO 
+</div>
+
+<div class="relogio" id="relogio">
+00:00:00
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>👤 Dados do Cliente</h2>
+
+<div class="grid">
+
+<input type="text" id="cliente" placeholder="Nome do Cliente">
+
+<input type="text" id="telefone" placeholder="WhatsApp">
+
+<input type="text" id="profissional" placeholder="Nome do Profissional">
+
+<input type="text" id="cidade" placeholder="Cidade">
+
+</div>
+
+<br>
+
+<label>📷 Logo do Profissional</label>
+<input type="file" id="logoInput">
+
+</div>
+
+<div class="card">
+
+<h2>⚙️ Configuração de Valores</h2>
+
+<div class="grid">
+
+<input type="number" id="valorM2" placeholder="Valor do Metro Quadrado" value="85">
+
+<input type="number" id="valorML" placeholder="Valor Metro Linear" value="25">
+
+</div>
+
+<div class="checks">
+
+<label>
+<input type="checkbox" id="somarML" checked>
+Somar Metro Linear no Total
+</label>
+
+<label>
+<input type="checkbox" id="mostrarML" checked>
+Mostrar Metro Linear
+</label>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>📐 Medições do Cômodo</h2>
+
+<div class="grid">
+
+<input type="text" id="comodo" placeholder="Nome do Cômodo">
+
+<input type="number" id="largura" placeholder="Largura">
+
+<input type="number" id="comprimento" placeholder="Comprimento">
+
+</div>
+
+<br>
+
+<button class="btn" onclick="adicionarComodo()">
+➕ Adicionar Cômodo
+</button>
+
+</div>
+
+<div class="orcamento" id="orcamento">
+
+<center>
+
+<img id="logoPreview" class="logo-prof" style="display:none;">
+
+<h1>🏠 ORÇAMENTO DE GESSO</h1>
+
+<h3 id="nomeProfissional"></h3>
+
+</center>
+
+<br>
+
+<p><strong>👤 Cliente:</strong> <span id="clienteTexto"></span></p>
+
+<p><strong>📍 Cidade:</strong> <span id="cidadeTexto"></span></p>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Cômodo</th>
+
+<th>M²</th>
+
+<th>Metro Linear</th>
+
+<th>Valor</th>
+
+</tr>
+
+</thead>
+
+<tbody id="tabela"></tbody>
+
+</table>
+
+<div class="total">
+
+💰 TOTAL: R$ <span id="total">0.00</span>
+
+</div>
+
+<br>
+
+<h3>📋 Observações</h3>
+
+<textarea placeholder="Digite observações do orçamento..."></textarea>
+
+<div class="footer">
+
+✨ Orçamento automático profissional ✨
+
+</div>
+
+</div>
+
+<br>
+
+<div class="grid">
+
+<button class="btn2" onclick="gerarPDF()">
+📄 Gerar PDF
+</button>
+
+<button class="btn3" onclick="enviarWhatsapp()">
+📲 Enviar WhatsApp
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+let itens = [];
+let total = 0;
+
+function atualizarRelogio(){
+
+const agora = new Date();
+
+document.getElementById('relogio').innerHTML =
+agora.toLocaleTimeString('pt-BR');
+
+}
+
+setInterval(atualizarRelogio,1000);
+
+function adicionarComodo(){
+
+const comodo = document.getElementById('comodo').value;
+
+const largura = parseFloat(document.getElementById('largura').value);
+
+const comprimento = parseFloat(document.getElementById('comprimento').value);
+
+if(!comodo || !largura || !comprimento){
+
+alert("Preencha os campos");
+
+return;
+
+}
+
+const m2 = largura * comprimento;
+
+const ml = (largura + comprimento) * 2;
+
+const valorM2 = parseFloat(document.getElementById('valorM2').value);
+
+const valorML = parseFloat(document.getElementById('valorML').value);
+
+const somarML = document.getElementById('somarML').checked;
+
+const mostrarML = document.getElementById('mostrarML').checked;
+
+let valor = m2 * valorM2;
+
+if(somarML){
+
+valor += ml * valorML;
+
+}
+
+itens.push({
+
+comodo,
+m2,
+ml,
+valor,
+mostrarML
+
+});
+
+renderizar();
+
+}
+
+function renderizar(){
+
+const tabela = document.getElementById('tabela');
+
+tabela.innerHTML = '';
+
+total = 0;
+
+itens.forEach(item=>{
+
+total += item.valor;
+
+let mlTexto = item.mostrarML
+? item.ml.toFixed(2) + ' ml'
+: item.comodo;
+
+let linha = `
+
+<tr>
+
+<td>${item.comodo}</td>
+
+<td>${item.m2.toFixed(2)} m²</td>
+
+<td>${mlTexto}</td>
+
+<td>R$ ${item.valor.toFixed(2)}</td>
+
+</tr>
+
+`;
+
+tabela.innerHTML += linha;
+
+});
+
+document.getElementById('total').innerHTML =
+total.toFixed(2);
+
+document.getElementById('clienteTexto').innerHTML =
+document.getElementById('cliente').value;
+
+document.getElementById('cidadeTexto').innerHTML =
+document.getElementById('cidade').value;
+
+document.getElementById('nomeProfissional').innerHTML =
+"👷 " + document.getElementById('profissional').value;
+
+}
+
+async function gerarPDF(){
+
+const area = document.getElementById('orcamento');
+
+const canvas = await html2canvas(area);
+
+const img = canvas.toDataURL('image/png');
+
+const { jsPDF } = window.jspdf;
+
+const pdf = new jsPDF('p','mm','a4');
+
+const largura = 190;
+
+const altura = canvas.height * largura / canvas.width;
+
+pdf.addImage(img,'PNG',10,10,largura,altura);
+
+pdf.save('orcamento-gesso.pdf');
+
+}
+
+function enviarWhatsapp(){
+
+const telefone = document.getElementById('telefone').value;
+
+let texto = `🏠 *ORÇAMENTO DE GESSO* %0A%0A`;
+
+texto += `👤 Cliente: ${document.getElementById('cliente').value}%0A`;
+
+texto += `👷 Profissional: ${document.getElementById('profissional').value}%0A`;
+
+texto += `📍 Cidade: ${document.getElementById('cidade').value}%0A%0A`;
+
+texto += `📋 *PLANILHA DE ORÇAMENTO* %0A%0A`;
+
+itens.forEach(item=>{
+
+texto += `🏠 ${item.comodo}%0A`;
+
+texto += `📐 ${item.m2.toFixed(2)} m²%0A`;
+
+if(item.mostrarML){
+
+texto += `📏 ${item.ml.toFixed(2)} ml%0A`;
+
+}
+
+texto += `💰 R$ ${item.valor.toFixed(2)}%0A%0A`;
+
+});
+
+texto += `💵 *TOTAL:* R$ ${total.toFixed(2)}`;
+
+window.open(
+`https://wa.me/55${telefone}?text=${texto}`,
+'_blank'
+);
+
+}
+
+document.getElementById('logoInput').addEventListener('change',function(e){
+
+const reader = new FileReader();
+
+reader.onload = function(){
+
+const img = document.getElementById('logoPreview');
+
+img.src = reader.result;
+
+img.style.display = 'block';
+
+}
+
+reader.readAsDataURL(e.target.files[0]);
+
+});
+
+</script>
+
+</body>
+</html>
